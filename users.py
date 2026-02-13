@@ -6,6 +6,19 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 fake_users_db = {}
 
+@router.get("/{user_id}", response_model=User, summary="Get a user by ID", response_description="The user profile")
+def get_user(user_id: int):
+    """Retrieve a user profile by ID."""
+    user = fake_users_db.get(user_id)
+    if user:
+        return user
+    return {"error": "User not found"}
+
+@router.get("/", response_model=List[User], summary="Get all users", response_description="List of all users")
+def get_users():
+    """Retrieve all user profiles."""
+    return list(fake_users_db.values())
+
 @router.post("/", response_model=User, summary="Create a new user", response_description="The created user profile")
 def create_user(user: User):
     """Create a new user profile. Email must be unique."""

@@ -6,6 +6,19 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 fake_products_db = {}
 
+@router.get("/{product_id}", response_model=Product, summary="Get a product by ID", response_description="The product")
+def get_product(product_id: int):
+    """Retrieve a product by ID."""
+    product = fake_products_db.get(product_id)
+    if product:
+        return product
+    return {"error": "Product not found"}
+
+@router.get("/", response_model=List[Product], summary="Get all products", response_description="List of all products")
+def get_products():
+    """Retrieve all products."""
+    return list(fake_products_db.values())
+
 @router.post("/", response_model=Product, summary="Create a new product", response_description="The created product")
 def create_product(product: Product):
     """Create a new product."""

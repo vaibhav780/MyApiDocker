@@ -5,7 +5,18 @@ from typing import List
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
+@router.get("/{order_id}", response_model=Order, summary="Get an order by ID", response_description="The order (requires Bearer token)")
+def get_order(order_id: int, user=Depends(get_current_user)):
+    """Retrieve an order by ID. Only the authenticated user can access their own order."""
+    order = fake_orders_db.get(order_id)
+    if order and order.user_id == user["user_id"]:
+        return order
+    return {"error": "Order not found or not authorized: can only access your own orders"}
 fake_orders_db = {}
+@router.get("/", response_model=List[Order], summary="Get all orders for user", response_description="List of all orders for the authenticated user (requires Bearer token)")
+def get_orders(user=Depends(get_current_user)):
+    """Retrieve all orders for the authenticated user."""
+    return [order for order in fake_orders_db.values() if order.user_id == user["user_id"]]
 
 @router.post("/", response_model=Order, summary="Create a new order", response_description="The created order (requires Bearer token)")
 def create_order(order: Order, user=Depends(get_current_user)):
