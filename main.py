@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+from users import router as users_router
+from products import router as products_router
+from orders import router as orders_router
+from auth import router as auth_router
+
+app = FastAPI()
+
+app.include_router(users_router)
+app.include_router(products_router)
+app.include_router(orders_router)
+app.include_router(auth_router)
+
+@app.get("/")
+def root():
+    return {"message": "Ecommerce API is running"}
